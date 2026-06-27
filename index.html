@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Omar Hamada | Flutter Developer Portfolio</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500&family=Inter:wght@300;400;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#4CAF50",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#121212",
+                        "surface-dark": "#1a1a1a",
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                        mono: ["Fira Code", "monospace"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        .flutter-logo-outline {
+            stroke: rgba(76, 175, 80, 0.15);
+            stroke-width: 1.5;
+            fill: none;
+        }
+        .code-line { line-height: 1.6; }
+        .highlight-underline {
+            position: relative;
+            z-index: 1;
+        }
+        .highlight-underline::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 4px;
+            width: 100%;
+            height: 8px;
+            background-color: rgba(76, 175, 80, 0.4);
+            z-index: -1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #4CAF50;
+            border-radius: 10px;
+        }
+        #main-scroll { -webkit-overflow-scrolling: touch; }
+        html { scroll-behavior: smooth; }
+        .section { min-height: 100vh; min-height: 100dvh; }
+        @media (max-width: 767px) {
+            .section { min-height: 80vh; min-height: 80dvh; }
+        }
+        .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+        .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+        #project-screen { visibility: hidden; opacity: 0; transition: visibility 0.25s, opacity 0.25s; will-change: opacity, visibility; }
+        #project-screen.open { visibility: visible; opacity: 1; }
+        #project-screen .project-panel { transform: scale(0.95) translateY(10px); transition: transform 0.25s ease; will-change: transform; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        #project-screen.open .project-panel { transform: scale(1) translateY(0); }
+        .project-photos-scroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+        .project-photos-scroll::-webkit-scrollbar { height: 6px; }
+        .project-photos-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 3px; }
+        .project-photos-scroll::-webkit-scrollbar-thumb { background: #4CAF50; border-radius: 3px; }
+        @media (max-width: 639px) {
+            #project-screen .project-panel { max-height: 88dvh; max-height: 88vh; }
+        }
+        #photo-lightbox { visibility: hidden; opacity: 0; transition: visibility 0.2s, opacity 0.2s; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); will-change: opacity, visibility; }
+        #photo-lightbox.open { visibility: visible; opacity: 1; }
+        #photo-lightbox img { max-width: 95vw; max-height: 90vh; object-fit: contain; will-change: transform; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        @media (max-width: 639px) {
+            #photo-lightbox img { max-height: 75vh; max-height: 75dvh; }
+        }
+        /* Scroll reveal animation styles */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform, opacity;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-300 font-display overflow-x-hidden min-h-screen min-h-[100dvh] h-screen flex flex-col md:flex-row">
+    <!-- Desktop sidebar -->
+    <aside class="hidden md:flex w-20 h-full bg-slate-100 dark:bg-surface-dark border-r border-slate-200 dark:border-white/5 flex-col items-center py-8 z-50 shrink-0">
+        <nav class="flex-1 flex flex-col gap-8 items-center justify-center">
+            <a class="nav-link group relative flex items-center justify-center text-slate-400 hover:text-primary transition-colors" href="#home" data-section="home" title="Home">
+                <span class="material-symbols-rounded text-2xl">home</span>
+                <span class="nav-dot absolute -right-1 bottom-0 w-1.5 h-1.5 bg-primary rounded-full hidden"></span>
+            </a>
+            <a class="nav-link group relative flex items-center justify-center text-slate-400 hover:text-primary transition-colors" href="#about" data-section="about" title="About">
+                <span class="material-symbols-rounded text-2xl">person</span>
+                <span class="nav-dot absolute -right-1 bottom-0 w-1.5 h-1.5 bg-primary rounded-full hidden"></span>
+            </a>
+            <a class="nav-link group relative flex items-center justify-center text-slate-400 hover:text-primary transition-colors" href="#skills" data-section="skills" title="Skills">
+                <span class="material-symbols-rounded text-2xl">construction</span>
+                <span class="nav-dot absolute -right-1 bottom-0 w-1.5 h-1.5 bg-primary rounded-full hidden"></span>
+            </a>
+            <a class="nav-link group relative flex items-center justify-center text-slate-400 hover:text-primary transition-colors" href="#projects" data-section="projects" title="Projects">
+                <span class="material-symbols-rounded text-2xl">image</span>
+                <span class="nav-dot absolute -right-1 bottom-0 w-1.5 h-1.5 bg-primary rounded-full hidden"></span>
+            </a>
+            <a class="nav-link group relative flex items-center justify-center text-slate-400 hover:text-primary transition-colors" href="#contact" data-section="contact" title="Contact">
+                <span class="material-symbols-rounded text-2xl">mail</span>
+                <span class="nav-dot absolute -right-1 bottom-0 w-1.5 h-1.5 bg-primary rounded-full hidden"></span>
+            </a>
+        </nav>
+        <div class="flex flex-col gap-5 items-center mt-auto">
+            <a class="text-slate-400 hover:text-primary transition-all hover:scale-110" href="https://www.linkedin.com/mynetwork/catch-up/all/" target="_blank" rel="noopener" aria-label="LinkedIn">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+            </a>
+            <a class="text-slate-400 hover:text-primary transition-all hover:scale-110" href="https://github.com/omarhamada76" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.43.372.823 1.102.823 2.222 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+            </a>
+        </div>
+    </aside>
+
+    <div id="main-scroll" class="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar relative pb-24 md:pb-0 min-h-0">
+        <!-- HOME -->
+        <section id="home" class="section relative overflow-hidden flex flex-col justify-center px-4 sm:px-6 md:px-12 lg:px-24">
+            <div class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/4 pointer-events-none opacity-40 w-48 h-48 sm:w-64 sm:h-64 md:w-[400px] md:h-[400px] lg:w-[600px] lg:h-[600px]">
+                <svg class="flutter-logo-outline h-full w-full" viewBox="0 0 166 202">
+                    <path d="M165.7 101.3L114 50l51.7-50H88L36.3 50l51.7 50h77.7zM88 101.3l-51.7 50L88 201.3h77.7l-51.7-50 51.7-50H88z"/>
+                </svg>
+            </div>
+            <div class="z-10 relative">
+                <div class="font-mono text-slate-500 dark:text-slate-600 text-xs sm:text-sm mb-4 sm:mb-6 space-y-0.5 sm:space-y-1">
+                    <p>return <span class="text-blue-400 dark:text-blue-500">MaterialApp</span>(</p>
+                    <p class="pl-2 sm:pl-4">title: <span class="text-orange-400">'Portfolio'</span>,</p>
+                    <p class="pl-2 sm:pl-4">home: <span class="text-blue-400 dark:text-blue-500">Scaffold</span>(</p>
+                    <p class="pl-4 sm:pl-8">body: <span class="text-blue-400 dark:text-blue-500">Center</span>(</p>
+                    <p class="pl-6 sm:pl-12">child: <span class="text-blue-400 dark:text-blue-500">Text</span>(</p>
+                </div>
+                <div class="relative pl-6 sm:pl-12">
+                    <span class="absolute left-0 top-0 font-mono text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-slate-700 dark:text-slate-800 leading-none select-none pointer-events-none" aria-hidden="true">('</span>
+                    <div class="relative pt-2 sm:pt-4 pb-6 sm:pb-8 space-y-2 sm:space-y-4 ml-6 sm:ml-10 md:ml-14">
+                        <h1 class="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extralight tracking-tight text-slate-800 dark:text-white leading-tight">
+                            HI, <br/>
+                            I am <span class="highlight-underline font-normal">Omar Hamada</span>
+                        </h1>
+                        <h2 class="text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-800 dark:text-white leading-tight">
+                            <span class="highlight-underline">Flutter Developer</span><span class="font-mono text-slate-700 dark:text-slate-800">')</span>,
+                        </h2>
+                    </div>
+                </div>
+                <div class="mt-6 sm:mt-8 pl-6 sm:pl-12">
+                    <a href="https://wa.me/201033976670?text=Hello,%20I%20want%20to%20contact%20you." target="_blank" rel="noopener" class="inline-flex bg-primary hover:bg-green-600 active:scale-[0.98] text-white px-6 sm:px-10 py-3.5 sm:py-4 rounded-xl text-base sm:text-xl font-semibold transition-all hover:scale-105 hover:shadow-2xl hover:shadow-primary/30 items-center group touch-manipulation">
+                        Hire me
+                        <span class="material-symbols-rounded ml-2 group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                    </a>
+                </div>
+                <div class="font-mono text-slate-500 dark:text-slate-600 text-xs sm:text-sm mt-8 sm:mt-12 space-y-0.5 sm:space-y-1">
+                    <p class="pl-4 sm:pl-8">), <span class="text-slate-400 dark:text-slate-700">// center</span></p>
+                    <p class="pl-2 sm:pl-4">), <span class="text-slate-400 dark:text-slate-700">// scaffold</span></p>
+                    <p>);</p>
+                </div>
+            </div>
+            <div class="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 hidden md:flex flex-col items-center gap-2 opacity-30">
+                <div class="w-5 h-8 border-2 border-slate-400 rounded-full flex justify-center p-1">
+                    <div class="w-1 h-2 bg-slate-400 rounded-full animate-bounce"></div>
+                </div>
+                <span class="text-[10px] uppercase tracking-widest font-bold">Scroll</span>
+            </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section id="about" class="section relative flex flex-col justify-center px-4 sm:px-6 md:px-12 lg:px-24 py-10 sm:py-16">
+            <div class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/4 pointer-events-none opacity-20 w-32 h-32 sm:w-48 sm:h-48 md:w-[400px] md:h-[400px] hidden sm:block">
+                <svg class="flutter-logo-outline h-full w-full" viewBox="0 0 166 202"><path d="M165.7 101.3L114 50l51.7-50H88L36.3 50l51.7 50h77.7z"/></svg>
+            </div>
+            <div class="z-10 relative max-w-3xl">
+                <div class="font-mono text-slate-500 dark:text-slate-600 text-xs sm:text-sm mb-3 sm:mb-4">
+                    <p><span class="text-blue-400 dark:text-blue-500">class</span> <span class="text-amber-300">AboutOmar</span> <span class="text-slate-400">extends</span> <span class="text-blue-400">StatelessWidget</span> {</p>
+                </div>
+                <h2 class="reveal text-2xl sm:text-3xl md:text-5xl font-bold text-slate-800 dark:text-white mb-4 sm:mb-6">
+                    <span class="highlight-underline">About me</span>
+                </h2>
+                <p class="reveal text-slate-600 dark:text-slate-400 text-base sm:text-lg leading-relaxed mb-4 sm:mb-6">
+                    I'm Omar Hamada, a Flutter developer passionate about building beautiful, performant cross-platform apps. I focus on clean architecture, smooth UX, and pixel-perfect UIs.
+                </p>
+                <p class="reveal text-slate-600 dark:text-slate-400 text-base sm:text-lg leading-relaxed">
+                    When I'm not coding, I enjoy exploring new packages, contributing to open source, and staying up to date with the Flutter ecosystem.
+                </p>
+            </div>
+        </section>
+
+        <!-- SKILLS -->
+        <section id="skills" class="section relative flex flex-col justify-center px-4 sm:px-6 md:px-12 lg:px-24 py-10 sm:py-16">
+            <div class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/4 pointer-events-none opacity-5 w-32 h-32 sm:w-48 sm:h-48 md:w-[400px] md:h-[400px] hidden sm:block">
+                <span class="material-symbols-rounded text-[200px] md:text-[300px] text-primary/10">construction</span>
+            </div>
+            <div class="z-10 relative">
+                <div class="reveal font-mono text-slate-500 dark:text-slate-600 text-xs sm:text-sm mb-3 sm:mb-4">
+                    <p><span class="text-blue-400 dark:text-blue-500">class</span> <span class="text-amber-300">OmarSkills</span> <span class="text-slate-400">extends</span> <span class="text-blue-400">DeveloperStack</span> {</p>
+                </div>
+                <h2 class="reveal text-2xl sm:text-3xl md:text-5xl font-bold text-slate-800 dark:text-white mb-6 sm:mb-10">
+                    <span class="highlight-underline">My Skills</span>
+                </h2>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 max-w-4xl">
+                    <!-- Flutter -->
+                    <div class="reveal skill-card bg-slate-100 dark:bg-surface-dark border border-slate-200 dark:border-white/10 rounded-xl p-4 sm:p-5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 flex items-start gap-4">
+                        <div class="w-12 h-12 bg-sky-500/10 rounded-lg flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-sky-400" viewBox="0 0 166 202" fill="currentColor">
+                                <path d="M165.7 101.3L114 50l51.7-50H88L36.3 50l51.7 50h77.7zM88 101.3l-51.7 50L88 201.3h77.7l-51.7-50 51.7-50H88z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white text-base sm:text-lg mb-1">Flutter</h3>
+                            <p class="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed">Cross-platform application development with clean, highly performant code and native UX.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Supabase -->
+                    <div class="reveal skill-card bg-slate-100 dark:bg-surface-dark border border-slate-200 dark:border-white/10 rounded-xl p-4 sm:p-5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 flex items-start gap-4">
+                        <div class="w-12 h-12 bg-emerald-500/10 rounded-lg flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-emerald-400" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19 11h-6.5V2L5 13h6.5v9L19 11z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white text-base sm:text-lg mb-1">Supabase</h3>
+                            <p class="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed">PostgreSQL databases, authentication, real-time sync, and custom edge functions/storage.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Firebase -->
+                    <div class="reveal skill-card bg-slate-100 dark:bg-surface-dark border border-slate-200 dark:border-white/10 rounded-xl p-4 sm:p-5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 flex items-start gap-4">
+                        <div class="w-12 h-12 bg-amber-500/10 rounded-lg flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-amber-500" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M5.1 18.5l2.2-14c.1-.6.7-1 1.3-.8c.4.1.7.5.8.9l1.6 6.3l3.3-6.2c.3-.6.9-.9 1.5-.7c.4.1.7.4.8.8l2.3 13.7c.1.7-.4 1.4-1.1 1.5c-.1 0-.2 0-.3 0h-11c-.7 0-1.3-.5-1.4-1.2c0-.1 0-.2 0-.3z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white text-base sm:text-lg mb-1">Firebase</h3>
+                            <p class="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed">Firestore, Authentication, Cloud Storage, Push Notifications, and crash analytics.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Node.js -->
+                    <div class="reveal skill-card bg-slate-100 dark:bg-surface-dark border border-slate-200 dark:border-white/10 rounded-xl p-4 sm:p-5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 flex items-start gap-4">
+                        <div class="w-12 h-12 bg-green-500/10 rounded-lg flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-green-500" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2L4 6.5v11L12 22l8-4.5v-11L12 2zM12 4.3l6 3.4v6.6l-6 3.4l-6-3.4V7.7l6-3.4z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white text-base sm:text-lg mb-1">Node.js</h3>
+                            <p class="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed">Building secure backend APIs, RESTful services, server logic, and tooling scripts.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Firebase Cloud Functions -->
+                    <div class="reveal skill-card bg-slate-100 dark:bg-surface-dark border border-slate-200 dark:border-white/10 rounded-xl p-4 sm:p-5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 flex items-start gap-4">
+                        <div class="w-12 h-12 bg-yellow-500/10 rounded-lg flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-yellow-500" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM13 9v4h3l-4 5v-4H9l4-5z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white text-base sm:text-lg mb-1">Cloud Functions</h3>
+                            <p class="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed">Serverless backend logic, database triggers, cron jobs, and secure external integrations.</p>
+                        </div>
+                    </div>
+
+                    <!-- Clean Architecture -->
+                    <div class="reveal skill-card bg-slate-100 dark:bg-surface-dark border border-slate-200 dark:border-white/10 rounded-xl p-4 sm:p-5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 flex items-start gap-4">
+                        <div class="w-12 h-12 bg-purple-500/10 rounded-lg flex items-center justify-center shrink-0">
+                            <span class="material-symbols-rounded text-purple-400 text-2xl">layers</span>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white text-base sm:text-lg mb-1">Clean Architecture</h3>
+                            <p class="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed">Riverpod, Go Router, Git version control, REST APIs, and structured Clean Architecture layers.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="reveal font-mono text-slate-500 dark:text-slate-600 text-xs sm:text-sm mt-6 sm:mt-8">
+                    <p>}; <span class="text-slate-400">// OmarSkills</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROJECTS -->
+        <section id="projects" class="section relative flex flex-col justify-center px-4 sm:px-6 md:px-12 lg:px-24 py-10 sm:py-16">
+            <div class="z-10 relative">
+                <div class="reveal font-mono text-slate-500 dark:text-slate-600 text-xs sm:text-sm mb-3 sm:mb-4">
+                    <p><span class="text-blue-400 dark:text-blue-500">ListView</span>.builder(</p>
+                    <p class="pl-2 sm:pl-4">itemCount: <span class="text-amber-300">projects</span>.length,</p>
+                </div>
+                <h2 class="reveal text-2xl sm:text-3xl md:text-5xl font-bold text-slate-800 dark:text-white mb-6 sm:mb-10">
+                    <span class="highlight-underline">Projects</span>
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-4xl">
+                    <article class="reveal project-card bg-slate-100 dark:bg-surface-dark border border-slate-200 dark:border-white/10 rounded-xl p-4 sm:p-6 hover:border-primary/40 transition-colors" data-project-title="Tajer" data-project-desc="Tajer is a multi-vendor marketplace app built with Flutter. It has three roles: Customer, Vendor, and Service Provider. Customers can browse and buy both new and used products. Vendors can publish and manage their product listings. Service providers have their own workflow within the app. A full admin dashboard lets you control users, products, orders, and all app settings in one place." data-project-icon="store" data-project-link="#" data-project-images="assets/tajer/tajer_mockup.png,assets/tajer/01.png,assets/tajer/02.png,assets/tajer/03.png,assets/tajer/04.png,assets/tajer/05.png,assets/tajer/06.png,assets/tajer/07.png,assets/tajer/08.png,assets/tajer/09.png,assets/tajer/10.png,assets/tajer/11.png,assets/tajer/12.png,assets/tajer/13.png,assets/tajer/14.png,assets/tajer/15.png,assets/tajer/16.png,assets/tajer/17.png,assets/tajer/18.png,assets/tajer/19.png,assets/tajer/20.png,assets/tajer/21.png,assets/tajer/22.png,assets/tajer/23.png,assets/tajer/24.png,assets/tajer/25.png">
+                        <div class="aspect-video w-full rounded-lg overflow-hidden mb-4 bg-slate-200 dark:bg-slate-800/50 border border-slate-200 dark:border-white/5">
+                            <img src="assets/tajer/tajer_mockup.png" alt="Tajer Mockup" class="w-full h-full object-cover" loading="lazy" />
+                        </div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-8 h-8 bg-primary/20 rounded-lg flex items-center justify-center shrink-0">
+                                <span class="material-symbols-rounded text-primary text-lg">store</span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-semibold text-slate-800 dark:text-white">Tajer</h3>
+                        </div>
+                        <p class="text-slate-600 dark:text-slate-400 text-xs sm:text-sm mb-3">Multi-vendor app with Customer, Vendor & Service Provider roles. Admin dashboard for full control.</p>
+                        <button type="button" class="view-project-btn inline-flex items-center gap-1 text-primary text-xs sm:text-sm font-medium hover:underline touch-manipulation py-2 sm:py-1 min-h-[44px] sm:min-h-0 items-center text-left">View project <span class="material-symbols-rounded text-base sm:text-lg">arrow_forward</span></button>
+                    </article>
+                    <article class="reveal project-card bg-slate-100 dark:bg-surface-dark border border-slate-200 dark:border-white/10 rounded-xl p-4 sm:p-6 hover:border-primary/40 transition-colors" data-project-title="Maksab" data-project-desc="Maksab (مكسب) is an integrated retail and inventory management application designed to digitize operations for retail shops and small-to-medium businesses. Built with Flutter and Supabase using Clean Architecture and Riverpod state management. It features a fast Point of Sale (POS) system, real-time inventory tracking with low-stock warnings, customer debt tracking, cash safe and expense monitoring, and detailed financial reports with interactive charts." data-project-icon="receipt_long" data-project-link="#" data-project-images="assets/maksab/maksab_mockup.png,assets/maksab/today.png,assets/maksab/sell.png,assets/maksab/inventory.png,assets/maksab/debts.png,assets/maksab/menu.png,assets/maksab/PHOTO-2026-04-29-18-26-57.jpg">
+                        <div class="aspect-video w-full rounded-lg overflow-hidden mb-4 bg-slate-200 dark:bg-slate-800/50 border border-slate-200 dark:border-white/5">
+                            <img src="assets/maksab/maksab_mockup.png" alt="Maksab Mockup" class="w-full h-full object-cover" loading="lazy" />
+                        </div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-8 h-8 bg-primary/20 rounded-lg flex items-center justify-center shrink-0">
+                                <span class="material-symbols-rounded text-primary text-lg">receipt_long</span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-semibold text-slate-800 dark:text-white">Maksab</h3>
+                        </div>
+                        <p class="text-slate-600 dark:text-slate-400 text-xs sm:text-sm mb-3">Integrated retail & inventory management app. Features advanced POS, stock tracking, debt management, and financial analytics.</p>
+                        <button type="button" class="view-project-btn inline-flex items-center gap-1 text-primary text-xs sm:text-sm font-medium hover:underline touch-manipulation py-2 sm:py-1 min-h-[44px] sm:min-h-0 items-center text-left">View project <span class="material-symbols-rounded text-base sm:text-lg">arrow_forward</span></button>
+                    </article>
+                </div>
+                <div class="reveal font-mono text-slate-500 dark:text-slate-600 text-xs sm:text-sm mt-6 sm:mt-8">
+                    <p>); <span class="text-slate-400">// ListView</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact" class="section relative flex flex-col justify-center px-4 sm:px-6 md:px-12 lg:px-24 py-10 sm:py-16">
+            <div class="z-10 relative max-w-2xl">
+                <div class="reveal font-mono text-slate-500 dark:text-slate-600 text-xs sm:text-sm mb-3 sm:mb-4">
+                    <p><span class="text-blue-400 dark:text-blue-500">RaisedButton</span>(</p>
+                    <p class="pl-2 sm:pl-4">onPressed: () => <span class="text-amber-300">launchUrl</span>(<span class="text-orange-400">'wa.me/...'</span>),</p>
+                </div>
+                <h2 class="reveal text-2xl sm:text-3xl md:text-5xl font-bold text-slate-800 dark:text-white mb-3 sm:mb-4">
+                    <span class="highlight-underline">Get in touch</span>
+                </h2>
+                <p class="reveal text-slate-600 dark:text-slate-400 text-base sm:text-lg mb-6 sm:mb-8">
+                    Have a project in mind or want to chat? Reach out via WhatsApp or email.
+                </p>
+                <div class="reveal flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-3">
+                    <a href="https://wa.me/201033976670?text=Hello,%20I%20want%20to%20contact%20you." target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-green-600 active:scale-[0.98] text-white px-5 sm:px-6 py-3 rounded-xl font-semibold text-sm transition-all hover:scale-105 hover:shadow-lg hover:shadow-primary/30 touch-manipulation min-h-[44px] shrink-0">
+                        <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                        WhatsApp
+                    </a>
+                    <a href="mailto:omar.dev.me@gamil.com" class="inline-flex items-center justify-center gap-2 bg-slate-200 dark:bg-surface-dark hover:bg-slate-300 dark:hover:bg-white/10 active:scale-[0.98] text-slate-800 dark:text-slate-200 px-5 sm:px-6 py-3 rounded-xl font-semibold text-sm transition-all border border-slate-200 dark:border-white/10 touch-manipulation min-h-[44px] shrink-0">
+                        <span class="material-symbols-rounded">mail</span>
+                        Email
+                    </a>
+                </div>
+                <div class="font-mono text-slate-500 dark:text-slate-600 text-xs sm:text-sm mt-8 sm:mt-10">
+                    <p>);</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Project detail screen -->
+    <div id="project-screen" class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 bg-black/70 backdrop-blur-sm safe-top safe-bottom" style="padding-left: max(0.5rem, env(safe-area-inset-left)); padding-right: max(0.5rem, env(safe-area-inset-right));" role="dialog" aria-modal="true" aria-labelledby="project-screen-title">
+        <div class="project-panel w-full sm:max-w-lg max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto overflow-x-hidden custom-scrollbar bg-slate-100 dark:bg-surface-dark border border-slate-200 dark:border-white/10 rounded-t-2xl sm:rounded-2xl shadow-2xl">
+            <div class="p-4 sm:p-6 md:p-8">
+                <div class="flex items-start justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
+                    <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+                        <div id="project-screen-icon" class="w-12 h-12 sm:w-14 sm:h-14 bg-primary/20 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
+                            <span id="project-screen-icon-symbol" class="material-symbols-rounded text-primary text-2xl sm:text-3xl">phone_android</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <h2 id="project-screen-title" class="text-lg sm:text-xl md:text-2xl font-bold text-slate-800 dark:text-white truncate">Project</h2>
+                            <p class="text-[10px] sm:text-xs text-primary font-medium uppercase tracking-wide mt-0.5">Flutter project</p>
+                        </div>
+                    </div>
+                    <button type="button" id="project-screen-close" class="p-2 rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-white hover:bg-white/10 transition-colors touch-manipulation min-w-[44px] min-h-[44px] flex items-center justify-center shrink-0" aria-label="Close">
+                        <span class="material-symbols-rounded text-xl sm:text-2xl">close</span>
+                    </button>
+                </div>
+                <div class="font-mono text-slate-500 dark:text-slate-600 text-xs sm:text-sm mb-3 sm:mb-4">
+                    <p><span class="text-blue-400 dark:text-blue-500">ProjectDetails</span>(</p>
+                    <p class="pl-2 sm:pl-4">title: <span id="project-screen-title-code" class="text-orange-400">'...'</span>,</p>
+                </div>
+                <p id="project-screen-desc" class="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed mb-3 sm:mb-4 break-words"></p>
+                <div id="project-screen-photos-wrap" class="mb-4 sm:mb-6 hidden">
+                    <p class="text-[10px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-2 sm:mb-3">App screenshots</p>
+                    <div id="project-screen-photos" class="project-photos-scroll flex gap-2 sm:gap-3 pb-2 -mx-0.5 sm:-mx-1">
+                        <!-- images injected by JS -->
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-3">
+                    <a id="project-screen-link" href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-green-600 text-white px-4 sm:px-5 py-3 sm:py-2.5 rounded-xl font-semibold text-sm transition-all touch-manipulation min-h-[44px]">
+                        <span class="material-symbols-rounded text-base sm:text-lg">open_in_new</span>
+                        Open project
+                    </a>
+                    <button type="button" id="project-screen-close-btn" class="inline-flex items-center justify-center gap-2 bg-slate-200 dark:bg-surface-dark hover:bg-slate-300 dark:hover:bg-white/10 text-slate-800 dark:text-slate-200 px-4 sm:px-5 py-3 sm:py-2.5 rounded-xl font-semibold text-sm transition-all border border-slate-200 dark:border-white/10 touch-manipulation min-h-[44px]">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full-screen photo lightbox (scroll one by one) -->
+    <div id="photo-lightbox" class="fixed inset-0 z-[70] flex items-center justify-center bg-black/95 p-3 sm:p-4 box-border" role="dialog" aria-modal="true" aria-label="View screenshot">
+        <button type="button" id="photo-lightbox-close" class="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors touch-manipulation min-w-[44px] min-h-[44px] flex items-center justify-center" style="top: max(0.75rem, env(safe-area-inset-top)); right: max(0.75rem, env(safe-area-inset-right));" aria-label="Close">
+            <span class="material-symbols-rounded text-2xl">close</span>
+        </button>
+        <button type="button" id="photo-lightbox-prev" class="absolute left-1 sm:left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 p-2 sm:p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors touch-manipulation min-w-[44px] min-h-[44px] flex items-center justify-center" aria-label="Previous">
+            <span class="material-symbols-rounded text-2xl sm:text-3xl">chevron_left</span>
+        </button>
+        <img id="photo-lightbox-img" src="" alt="App screenshot" class="rounded-lg shadow-2xl max-w-full"/>
+        <button type="button" id="photo-lightbox-next" class="absolute right-1 sm:right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 p-2 sm:p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors touch-manipulation min-w-[44px] min-h-[44px] flex items-center justify-center" aria-label="Next">
+            <span class="material-symbols-rounded text-2xl sm:text-3xl">chevron_right</span>
+        </button>
+        <div id="photo-lightbox-counter" class="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 px-3 sm:px-4 py-2 rounded-full bg-white/10 text-white text-xs sm:text-sm font-medium" style="bottom: max(0.75rem, env(safe-area-inset-bottom));">1 / 25</div>
+    </div>
+
+    <!-- Mobile bottom nav -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 flex items-center justify-around py-2 px-2 bg-slate-100 dark:bg-surface-dark border-t border-slate-200 dark:border-white/5 z-50 safe-bottom">
+        <a class="nav-link flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[48px] text-slate-400 hover:text-primary transition-colors rounded-lg active:bg-white/5" href="#home" data-section="home" title="Home">
+            <span class="material-symbols-rounded text-2xl">home</span>
+            <span class="nav-dot w-1.5 h-1.5 bg-primary rounded-full hidden"></span>
+        </a>
+        <a class="nav-link flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[48px] text-slate-400 hover:text-primary transition-colors rounded-lg active:bg-white/5" href="#about" data-section="about" title="About">
+            <span class="material-symbols-rounded text-2xl">person</span>
+            <span class="nav-dot w-1.5 h-1.5 bg-primary rounded-full hidden"></span>
+        </a>
+        <a class="nav-link flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[48px] text-slate-400 hover:text-primary transition-colors rounded-lg active:bg-white/5" href="#skills" data-section="skills" title="Skills">
+            <span class="material-symbols-rounded text-2xl">construction</span>
+            <span class="nav-dot w-1.5 h-1.5 bg-primary rounded-full hidden"></span>
+        </a>
+        <a class="nav-link flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[48px] text-slate-400 hover:text-primary transition-colors rounded-lg active:bg-white/5" href="#projects" data-section="projects" title="Projects">
+            <span class="material-symbols-rounded text-2xl">image</span>
+            <span class="nav-dot w-1.5 h-1.5 bg-primary rounded-full hidden"></span>
+        </a>
+        <a class="nav-link flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[48px] text-slate-400 hover:text-primary transition-colors rounded-lg active:bg-white/5" href="#contact" data-section="contact" title="Contact">
+            <span class="material-symbols-rounded text-2xl">mail</span>
+            <span class="nav-dot w-1.5 h-1.5 bg-primary rounded-full hidden"></span>
+        </a>
+    </nav>
+
+    <script>
+        (function () {
+            var sections = ['home', 'about', 'skills', 'projects', 'contact'];
+            var navLinks = document.querySelectorAll('.nav-link');
+            var navDots = document.querySelectorAll('.nav-dot');
+            var scrollContainer = document.getElementById('main-scroll');
+
+            function setActive(sectionId) {
+                navLinks.forEach(function (link, i) {
+                    var isActive = link.getAttribute('data-section') === sectionId;
+                    link.classList.toggle('text-primary', isActive);
+                    link.classList.toggle('text-slate-400', !isActive);
+                    if (navDots[i]) navDots[i].classList.toggle('hidden', !isActive);
+                });
+            }
+
+            function onScroll() {
+                if (!scrollContainer) return;
+                var scrollTop = scrollContainer.scrollTop;
+                var viewportH = scrollContainer.clientHeight;
+                var found = 'home';
+                sections.forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (!el) return;
+                    var top = el.offsetTop;
+                    if (scrollTop >= top - viewportH * 0.4) found = id;
+                });
+                setActive(found);
+            }
+
+            if (scrollContainer) {
+                scrollContainer.addEventListener('scroll', onScroll, { passive: true });
+                onScroll();
+            }
+        })();
+
+        (function () {
+            var screen = document.getElementById('project-screen');
+            var closeBtn = document.getElementById('project-screen-close');
+            var closeBtn2 = document.getElementById('project-screen-close-btn');
+            var titleEl = document.getElementById('project-screen-title');
+            var titleCodeEl = document.getElementById('project-screen-title-code');
+            var descEl = document.getElementById('project-screen-desc');
+            var iconEl = document.getElementById('project-screen-icon-symbol');
+            var linkEl = document.getElementById('project-screen-link');
+            var photosWrap = document.getElementById('project-screen-photos-wrap');
+            var photosContainer = document.getElementById('project-screen-photos');
+            var cards = document.querySelectorAll('.project-card');
+            var currentProjectPhotos = [];
+            var currentPhotoIndex = 0;
+
+            var lightbox = document.getElementById('photo-lightbox');
+            var lightboxImg = document.getElementById('photo-lightbox-img');
+            var lightboxCounter = document.getElementById('photo-lightbox-counter');
+            var lightboxClose = document.getElementById('photo-lightbox-close');
+            var lightboxPrev = document.getElementById('photo-lightbox-prev');
+            var lightboxNext = document.getElementById('photo-lightbox-next');
+
+            function openLightbox(index) {
+                if (!lightboxImg || !currentProjectPhotos.length || index < 0 || index >= currentProjectPhotos.length) return;
+                currentPhotoIndex = index;
+                lightboxImg.src = currentProjectPhotos[currentPhotoIndex];
+                if (lightboxCounter) lightboxCounter.textContent = (currentPhotoIndex + 1) + ' / ' + currentProjectPhotos.length;
+                if (lightbox) lightbox.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                if (lightbox) lightbox.classList.remove('open');
+                document.body.style.overflow = '';
+            }
+
+            function lightboxPrevImg() {
+                if (currentPhotoIndex > 0) openLightbox(currentPhotoIndex - 1);
+            }
+
+            function lightboxNextImg() {
+                if (currentPhotoIndex < currentProjectPhotos.length - 1) openLightbox(currentPhotoIndex + 1);
+            }
+
+            function openProject(card) {
+                var title = card.getAttribute('data-project-title') || 'Project';
+                var desc = card.getAttribute('data-project-desc') || '';
+                var icon = card.getAttribute('data-project-icon') || 'code';
+                var link = card.getAttribute('data-project-link') || '#';
+                var imagesStr = card.getAttribute('data-project-images') || '';
+                titleEl.textContent = title;
+                titleCodeEl.textContent = "'" + title.replace(/'/g, "\\'") + "'";
+                descEl.textContent = desc;
+                iconEl.textContent = icon;
+                linkEl.href = link;
+                linkEl.style.display = link && link !== '#' ? 'inline-flex' : 'none';
+                if (photosContainer) {
+                    photosContainer.innerHTML = '';
+                    var urls = imagesStr.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+                    currentProjectPhotos = urls;
+                    // Preload screenshots for zero-delay/instant rendering in lightbox
+                    urls.forEach(function (url) {
+                        var preloader = new Image();
+                        preloader.src = url;
+                    });
+                    if (urls.length > 0) {
+                        photosWrap.classList.remove('hidden');
+                        urls.forEach(function (url, i) {
+                            var img = document.createElement('img');
+                            img.src = url;
+                            img.alt = 'App screenshot ' + (i + 1);
+                            img.className = 'w-28 h-auto min-h-[120px] sm:w-36 md:w-44 rounded-lg border border-slate-200 dark:border-white/10 object-cover shrink-0 flex-shrink-0 cursor-pointer hover:opacity-90 transition-opacity';
+                            img.loading = 'lazy';
+                            img.setAttribute('data-photo-index', i);
+                            img.addEventListener('click', function () { openLightbox(i); });
+                            photosContainer.appendChild(img);
+                        });
+                    } else {
+                        photosWrap.classList.add('hidden');
+                    }
+                }
+                screen.classList.add('open');
+                var main = document.getElementById('main-scroll');
+                if (main) main.style.overflow = 'hidden';
+            }
+
+            function closeProject() {
+                closeLightbox();
+                screen.classList.remove('open');
+                var main = document.getElementById('main-scroll');
+                if (main) main.style.overflow = '';
+            }
+
+            cards.forEach(function (card) {
+                var btn = card.querySelector('.view-project-btn');
+                if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); openProject(card); });
+            });
+            if (closeBtn) closeBtn.addEventListener('click', closeProject);
+            if (closeBtn2) closeBtn2.addEventListener('click', closeProject);
+            if (screen) {
+                screen.addEventListener('click', function (e) { if (e.target === screen) closeProject(); });
+                document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeProject(); });
+            }
+
+            if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+            if (lightboxPrev) lightboxPrev.addEventListener('click', lightboxPrevImg);
+            if (lightboxNext) lightboxNext.addEventListener('click', lightboxNextImg);
+            if (lightbox) {
+                lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
+                document.addEventListener('keydown', function (e) {
+                    if (!lightbox.classList.contains('open')) return;
+                    if (e.key === 'Escape') { closeLightbox(); e.stopPropagation(); }
+                    if (e.key === 'ArrowLeft') { lightboxPrevImg(); e.preventDefault(); }
+                    if (e.key === 'ArrowRight') { lightboxNextImg(); e.preventDefault(); }
+                }, true);
+            }
+        })();
+
+        // Scroll Reveal Intersection Observer
+        (function () {
+            var reveals = document.querySelectorAll('.reveal');
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: "0px 0px -40px 0px" });
+            reveals.forEach(function (el) { observer.observe(el); });
+        })();
+    </script>
+</body>
+</html>
